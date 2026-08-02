@@ -23,28 +23,44 @@ TECHNOLOGY_PATTERNS = {
         "vtex": {
             "headers": {"x-vtex-backend": [r".*"]},
             "html": [r"vteximg\.com\.br", r"vtex\.cmc"],
+        },
+        "Wix": {
+            "headers": {"x-wix-renderer-server": [r".*"]},
+            "html": [r"wix\.com", r"X-Wix-Meta-Site-Id"],
+        },
+        "Squarespace": {
+            "headers": {},
+            "html": [r"static1\.squarespace\.com"],
         }
     },
     "Programming Language / Backend": {
         "PHP": {
             "headers": {"x-powered-by": [r"php"], "set-cookie": [r"PHPSESSID"]},
-            "html": [r"\.php\?"],
+            "html": [r"\.php(?:\?|\"|\'|>)", r"wp-content"],
         },
         "ASP.NET": {
-            "headers": {"x-powered-by": [r"asp\.net"], "x-aspnet-version": [r".*"], "set-cookie": [r"ASP\.NET_SessionId"]},
-            "html": [r"__VIEWSTATE", r"__EVENTTARGET"],
+            "headers": {"x-powered-by": [r"asp\.net"], "x-aspnet-version": [r".*"], "set-cookie": [r"ASP\.NET_SessionId", r"ASPSESSIONID"]},
+            "html": [r"__VIEWSTATE", r"__EVENTTARGET", r"\.aspx"],
         },
         "Java": {
-            "headers": {"x-powered-by": [r"jsp", r"servlet", r"jboss", r"wildfly"], "set-cookie": [r"JSESSIONID"]},
-            "html": [r"\.do\?", r"\.action\?"],
+            "headers": {"x-powered-by": [r"jsp", r"servlet", r"jboss", r"wildfly", r"glassfish"], "set-cookie": [r"JSESSIONID"]},
+            "html": [r"\.do\?", r"\.action\?", r"\.jsf"],
         },
         "Python": {
-            "headers": {"server": [r"gunicorn", r"uvicorn", r"werkzeug"], "set-cookie": [r"csrftoken", r"sessionid"]},
-            "html": [],
+            "headers": {"server": [r"gunicorn", r"uvicorn", r"werkzeug", r"waitress"], "set-cookie": [r"csrftoken", r"sessionid"]},
+            "html": [r"csrfmiddlewaretoken"],
         },
         "Node.js": {
-            "headers": {"x-powered-by": [r"express"]},
+            "headers": {"x-powered-by": [r"express", r"sails"]},
+            "html": [r"__NEXT_DATA__", r"__NUXT__"],
+        },
+        "Laravel": {
+            "headers": {"set-cookie": [r"laravel_session", r"XSRF-TOKEN"]},
             "html": [],
+        },
+        "Ruby on Rails": {
+            "headers": {"x-powered-by": [r"phusion passenger"], "set-cookie": [r"_session_id"]},
+            "html": [r"csrf-param", r"csrf-token"],
         }
     },
     "Web Server": {
@@ -67,6 +83,10 @@ TECHNOLOGY_PATTERNS = {
         "Cloudflare": {
             "headers": {"server": [r"cloudflare"], "cf-ray": [r".*"]},
             "html": [],
+        },
+        "cPanel": {
+            "headers": {"server": [r"cpanel"]},
+            "html": [r"cpanel_file_manager"],
         }
     },
     "Frontend Frameworks & Libraries": {
@@ -80,11 +100,11 @@ TECHNOLOGY_PATTERNS = {
         },
         "React": {
             "headers": {},
-            "html": [r"data-reactroot", r"react-dom"],
+            "html": [r"data-reactroot", r"react-dom", r"__NEXT_DATA__"],
         },
         "Vue.js": {
             "headers": {},
-            "html": [r"data-v-[a-f0-9]", r"vue(?:\.min)?\.js"],
+            "html": [r"data-v-[a-f0-9]", r"vue(?:\.min)?\.js", r"__NUXT__"],
         },
         "Angular": {
             "headers": {},
@@ -93,6 +113,10 @@ TECHNOLOGY_PATTERNS = {
         "Tailwind CSS": {
             "headers": {},
             "html": [r"tailwind(?:\.min)?\.css"],
+        },
+        "Elementor": {
+            "headers": {},
+            "html": [r"elementor-element", r"wp-content/plugins/elementor"],
         }
     }
 }
@@ -106,7 +130,7 @@ class TechInspector:
             "frontend": set()
         }
         
-        lower_headers = {k.lower(): v for k, v in headers.items()}
+        lower_headers = {k.lower(): str(v) for k, v in headers.items()}
 
         for category, tech_dict in TECHNOLOGY_PATTERNS.items():
             for tech_name, rules in tech_dict.items():
@@ -145,7 +169,15 @@ class TechInspector:
                 soup = BeautifulSoup(html_content, 'html.parser')
                 meta_gen = soup.find('meta', attrs={'name': lambda x: x and x.lower() == 'generator'})
                 if meta_gen and meta_gen.get('content'):
-                    detected["cms"].add(f"Generator: {meta_gen['content']}")
+                    gen_val = meta_gen['content'].strip()
+                    if "wordpress" in gen_val.lower():
+                        detected["cms"].add("WordPress")
+                    elif "joomla" in gen_val.lower():
+                        detected["cms"].add("Joomla")
+                    elif "drupal" in gen_val.lower():
+                        detected["cms"].add("Drupal")
+                    else:
+                        detected["cms"].add(f"Generator: {gen_val}")
             except Exception:
                 pass
 
