@@ -18,7 +18,7 @@ class AsyncCrawler:
         self.inspector = TechInspector()
 
     async def _fetch_url(self, session: aiohttp.ClientSession, url: str) -> Optional[Dict[str, Any]]:
-        client_timeout = aiohttp.ClientTimeout(total=self.timeout, connect=7)
+        client_timeout = aiohttp.ClientTimeout(total=self.timeout, connect=2.5)
         try:
             async with session.get(url, timeout=client_timeout, allow_redirects=True, ssl=False) as response:
                 status = response.status
@@ -40,9 +40,14 @@ class AsyncCrawler:
 
     async def process_city(self, session: aiohttp.ClientSession, city: Dict[str, Any]) -> Dict[str, Any]:
         async with self.semaphore:
-            candidates = generate_domain_candidates(city["name"], city["state_uf"])
+            candidates = []
             if city.get("known_url"):
-                candidates.insert(0, city["known_url"])
+                candidates.append(city["known_url"])
+                
+            generated = generate_domain_candidates(city["name"], city["state_uf"])
+            for g_url in generated:
+                if g_url not in candidates:
+                    candidates.append(g_url)
             
             result = {
                 "ibge_id": city["ibge_id"],
