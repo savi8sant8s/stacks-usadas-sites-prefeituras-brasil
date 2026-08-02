@@ -41,6 +41,8 @@ class AsyncCrawler:
     async def process_city(self, session: aiohttp.ClientSession, city: Dict[str, Any]) -> Dict[str, Any]:
         async with self.semaphore:
             candidates = generate_domain_candidates(city["name"], city["state_uf"])
+            if city.get("known_url"):
+                candidates.insert(0, city["known_url"])
             
             result = {
                 "ibge_id": city["ibge_id"],
