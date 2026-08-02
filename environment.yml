@@ -1,0 +1,14 @@
+name: prefeitura-tech-inspector
+channels:
+  - defaults
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+    - aiohttp>=3.9.0
+    - beautifulsoup4>=4.12.0
+    - lxml>=5.0.0
+    - pandas>=2.0.0
+    - tqdm>=4.66.0
+    - python-dotenv>=1.0.0

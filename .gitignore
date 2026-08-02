@@ -1,0 +1,10 @@
+*.pyc
+__pycache__/
+.pytest_cache/
+.env
+data/
+*.csv
+*.json
+.DS_Store
+.idea/
+.vscode/
