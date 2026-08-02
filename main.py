@@ -15,7 +15,7 @@ def setup_logging():
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s"
     )
 
-async def main_async(limit: int = 0, concurrency: int = 20, timeout: int = 15):
+async def main_async(limit: int = 0, concurrency: int = 20, timeout: int = 15, clean: bool = True):
     setup_logging()
     logger = logging.getLogger("main")
     logger.info("Starting Prefeitura Tech Inspector pipeline...")
@@ -32,7 +32,7 @@ async def main_async(limit: int = 0, concurrency: int = 20, timeout: int = 15):
             logger.info(f"Limiting execution to first {limit} cities.")
 
         crawler = AsyncCrawler(concurrency=concurrency, timeout=timeout)
-        storage = StorageManager()
+        storage = StorageManager(clean=clean)
 
         results = []
         logger.info("Starting async scanning of municipal websites...")
@@ -52,11 +52,17 @@ def main():
     parser.add_argument("--limit", type=int, default=0, help="Limit number of cities to process (0 for all ~5570)")
     parser.add_argument("--concurrency", type=int, default=20, help="Number of concurrent HTTP requests")
     parser.add_argument("--timeout", type=int, default=15, help="HTTP request timeout in seconds")
+    parser.add_argument("--no-clean", action="store_true", help="Do not clear existing data before starting execution")
     
     args = parser.parse_args()
     
     start_time = time.time()
-    asyncio.run(main_async(limit=args.limit, concurrency=args.concurrency, timeout=args.timeout))
+    asyncio.run(main_async(
+        limit=args.limit,
+        concurrency=args.concurrency,
+        timeout=args.timeout,
+        clean=not args.no_clean
+    ))
     elapsed = time.time() - start_time
     print(f"Total time elapsed: {elapsed:.2f} seconds.")
 

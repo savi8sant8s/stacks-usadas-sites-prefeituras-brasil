@@ -4,13 +4,16 @@ import os
 from typing import Dict, Any, List
 
 class StorageManager:
-    def __init__(self, output_dir: str = "data"):
+    def __init__(self, output_dir: str = "data", clean: bool = True):
         self.output_dir = output_dir
         os.makedirs(self.output_dir, exist_ok=True)
         
         self.csv_path = os.path.join(self.output_dir, "prefeituras_tech.csv")
         self.json_path = os.path.join(self.output_dir, "prefeituras_tech.json")
         
+        if clean and os.path.exists(self.csv_path):
+            os.remove(self.csv_path)
+            
         self._init_csv()
 
     def _init_csv(self):
